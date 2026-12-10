@@ -24,6 +24,13 @@ test("getRequiredMonths calcula correctamente los meses exigidos", () => {
   assert.equal(getRequiredMonths("", 2026, 11), 1);
 });
 
+test("la cuota de café usa el mes de ingreso en Santo Domingo al cambiar el mes o año UTC", () => {
+  assert.equal(getRequiredMonths("2027-01-01T03:59:59Z", 2027, 1), 2);
+  assert.equal(getRequiredMonths("2027-01-01T04:00:00Z", 2027, 1), 1);
+  assert.equal(getRequiredMonths("2027-02-01T03:59:59Z", 2027, 2), 2);
+  assert.equal(getRequiredMonths("2027-02-01T04:00:00Z", 2027, 2), 1);
+});
+
 test("calculateEmployeeCoffeeStatus maneja deudas, cumplimiento y adelantos", () => {
   const emp = {
     id: "emp-1",

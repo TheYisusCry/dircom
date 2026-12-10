@@ -40,6 +40,7 @@ test("migraciones y permisos en PostgreSQL local", async (t) => {
     "202611020004_consent.sql",
     "202611050001_announcements.sql",
     "202611050002_performance_indexes.sql",
+    "202612100001_office_timezone.sql",
   ])
     await db.exec(
       await readFile(
@@ -100,6 +101,29 @@ test("migraciones y permisos en PostgreSQL local", async (t) => {
     emp = await account("empleado"),
     other = await account("colega");
   let sid = await session(emp);
+
+  await t.test("la fecha de entrega predeterminada usa Santo Domingo incluso con otra zona de sesión", async () => {
+    await db.exec("set time zone 'Asia/Tokyo'");
+    try {
+      const definition = await db.query(`
+        select pg_get_expr(d.adbin, d.adrelid) as expression
+        from pg_attrdef d join pg_attribute a on a.attrelid = d.adrelid and a.attnum = d.adnum
+        where d.adrelid = 'public.coffee_deliveries'::regclass and a.attname = 'delivery_date'
+      `);
+      assert.match(definition.rows[0].expression, /America\/Santo_Domingo/);
+      await db.transaction(async (tx) => {
+        const result = await tx.query(`
+          insert into public.coffee_deliveries(employee_id, registered_by)
+          values ($1, $2)
+          returning id, delivery_date::text, (current_timestamp at time zone 'America/Santo_Domingo')::date::text as expected
+        `, [emp, root]);
+        assert.equal(result.rows[0].delivery_date, result.rows[0].expected);
+        await tx.query("delete from public.coffee_deliveries where id = $1", [result.rows[0].id]);
+      });
+    } finally {
+      await db.exec("set time zone 'UTC'");
+    }
+  });
 
   await t.test(
     "alta atómica de Auth y perfil, sin payload de perfil en metadata final",

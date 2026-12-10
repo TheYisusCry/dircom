@@ -74,7 +74,7 @@ export function BirthdayDetailModal({
                   aria-hidden="true"
                 />
                 <div>
-                  <dt className="text-xs text-muted">Hora · Bolivia</dt>
+                  <dt className="text-xs text-muted">Hora</dt>
                   <dd className="mt-1 font-semibold">
                     {formatTime(celebration.startsAt)}
                   </dd>

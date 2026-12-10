@@ -13,6 +13,10 @@ import {
   formatCountdown,
   MONTH_NAMES,
   profileToParticipant,
+  OFFICE_TIME_ZONE,
+  formatOfficeDate,
+  formatOfficeDateTimeInput,
+  officeDateTimeToIso,
 } from "../src/lib/dates.ts";
 
 const employee = (id, day, month) => ({
@@ -115,13 +119,13 @@ test("sin evento no inventa celebración; no reutiliza eventos de otros años", 
   );
 });
 
-test("resuelve el año del evento en la zona horaria de Bolivia", () => {
+test("resuelve el año del evento en la zona horaria de República Dominicana", () => {
   const result = getNextBirthday(
     [employee("Mía", 1, 1)],
     [event("2026-01-01T01:00:00Z")],
     "2026-01-01",
   );
-  assert.equal(result.celebration, undefined); // En La Paz aún es 31 de diciembre de 2025.
+  assert.equal(result.celebration, undefined); // En Santo Domingo aún es 31 de diciembre de 2025.
 });
 
 test("el 29 de febrero ocurre en el próximo año bisiesto válido", () => {
@@ -140,11 +144,46 @@ test("lista vacía y fechas inválidas tienen resultados explícitos", () => {
   assert.throws(() => getNextBirthday([], [], "2026-02-30"), RangeError);
 });
 
-test("getOfficeCurrentDate devuelve fecha valida de Bolivia", () => {
+test("getOfficeCurrentDate devuelve fecha válida de República Dominicana", () => {
   const current = getOfficeCurrentDate();
   assert.match(current.todayIso, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(current.currentMonth >= 1 && current.currentMonth <= 12);
   assert.ok(current.currentYear >= 2026);
+});
+
+test("el día, mes y año cambian a medianoche de Santo Domingo, no de UTC", () => {
+  assert.equal(OFFICE_TIME_ZONE, "America/Santo_Domingo");
+  assert.deepEqual(getOfficeCurrentDate(new Date("2027-01-01T03:59:59Z")), {
+    todayIso: "2026-12-31", currentMonth: 12, currentYear: 2026,
+  });
+  assert.deepEqual(getOfficeCurrentDate(new Date("2027-01-01T04:00:00Z")), {
+    todayIso: "2027-01-01", currentMonth: 1, currentYear: 2027,
+  });
+  assert.equal(formatOfficeDate("2027-01-01T03:59:59Z", {
+    day: "numeric", month: "long", year: "numeric",
+  }), "31 de diciembre de 2026");
+});
+
+test("crear y editar una celebración conserva la hora de oficina en invierno y verano", () => {
+  for (const [local, utc] of [
+    ["2026-12-11T10:00", "2026-12-11T14:00:00.000Z"],
+    ["2026-07-11T10:00", "2026-07-11T14:00:00.000Z"],
+    ["2026-12-31T23:30", "2027-01-01T03:30:00.000Z"],
+    ["2027-01-01T00:00", "2027-01-01T04:00:00.000Z"],
+    ["2028-02-29T10:00", "2028-02-29T14:00:00.000Z"],
+  ]) {
+    assert.equal(officeDateTimeToIso(local), utc);
+    assert.equal(formatOfficeDateTimeInput(utc), local);
+  }
+  assert.match(formatTime("2026-12-11T14:00:00Z"), /10:00/);
+});
+
+test("el formulario rechaza fechas imposibles y valores con una zona horaria ajena", () => {
+  for (const invalid of [
+    "", "invalid", "2026-02-30T10:00", "2026-02-29T10:00",
+    "2026-04-31T10:00", "2026-12-11T24:00", "2026-12-11T10:60",
+    "2026-12-11", "2026-12-11T10:00Z", "2026-12-11T10:00-05:00",
+  ]) assert.equal(officeDateTimeToIso(invalid), null, invalid);
 });
 
 test("getBirthdaysOfMonth filtra y ordena por dia", () => {

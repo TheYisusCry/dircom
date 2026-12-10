@@ -4,6 +4,7 @@ import type {
   CoffeeOfficeSummary,
   EmployeeCoffeeStatus,
 } from "@/types/coffee";
+import { getOfficeCurrentDate } from "./dates.ts";
 
 export const COFFEE_SYSTEM_START_YEAR = 2026;
 export const COFFEE_SYSTEM_START_MONTH = 11; // Noviembre 2026
@@ -41,8 +42,7 @@ export function getRequiredMonths(
   if (createdAtString) {
     const createdDate = new Date(createdAtString);
     if (!Number.isNaN(createdDate.getTime())) {
-      const y = createdDate.getUTCFullYear();
-      const m = createdDate.getUTCMonth() + 1;
+      const { currentYear: y, currentMonth: m } = getOfficeCurrentDate(createdDate);
       // Solo tomamos la fecha de creación si es posterior a la fecha de inicio del sistema
       if (
         y > COFFEE_SYSTEM_START_YEAR ||

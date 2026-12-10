@@ -13,7 +13,7 @@ import {
   PartyPopper,
   Plus,
 } from "@/components/ui/icon";
-import { formatCalendarDate, formatEventDate, formatTime } from "@/lib/dates";
+import { formatCalendarDate, formatEventDate, formatTime, formatOfficeDateTimeInput } from "@/lib/dates";
 import { avatarUrl } from "@/lib/auth/validation";
 import { saveCelebration, deleteCelebration } from "@/app/admin/cumpleanos/actions";
 import {
@@ -194,9 +194,9 @@ function CelebrationFormModal({
     }
   }, [state.status, onClose]);
 
-  // Convert starts_at to datetime-local format (YYYY-MM-DDTHH:mm)
+  // Show the office wall clock when editing a stored instant.
   const defaultDateTime = celebration
-    ? new Date(celebration.starts_at).toISOString().slice(0, 16)
+    ? formatOfficeDateTimeInput(celebration.starts_at)
     : "";
 
   return (
@@ -260,9 +260,6 @@ function CelebrationFormModal({
                 defaultValue={defaultDateTime}
                 className="auth-input mt-2"
               />
-              <span className="mt-1 block text-[10px] text-muted">
-                Hora oficial de Bolivia (UTC-4)
-              </span>
             </label>
 
             <label className="form-label">

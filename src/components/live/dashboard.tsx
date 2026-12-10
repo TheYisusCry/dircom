@@ -146,7 +146,7 @@ export function Dashboard({ initialData, profile }: { initialData: DashboardData
           />
         </section>
         <footer className="mt-12 border-t border-line py-6 text-center text-xs text-muted flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>© {new Date().getFullYear()} DIRCOM. Espacio interno del equipo.</p>
+          <p>© {todayIso.slice(0, 4)} DIRCOM. Espacio interno del equipo.</p>
           <ConsentViewerButton
             employeeName={`${profile.first_name} ${profile.last_name}`}
             variant="link"

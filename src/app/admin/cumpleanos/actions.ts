@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { UUID_PATTERN } from "@/lib/auth/validation";
+import { officeDateTimeToIso } from "@/lib/dates";
 import type { ActionState } from "@/types/database";
 
 const ok = (message: string): ActionState => ({ status: "success", message });
@@ -28,7 +29,8 @@ export async function saveCelebration(
       return fail("El título debe tener entre 3 y 100 caracteres.");
     if (invitation.length < 5 || invitation.length > 1500)
       return fail("La invitación debe tener entre 5 y 1500 caracteres.");
-    if (!startsAt || isNaN(Date.parse(startsAt)))
+    const isoStartsAt = officeDateTimeToIso(startsAt);
+    if (!isoStartsAt)
       return fail("Ingresa una fecha y hora de celebración válida.");
     if (location.length < 3 || location.length > 150)
       return fail("El lugar debe tener entre 3 y 150 caracteres.");
@@ -45,8 +47,6 @@ export async function saveCelebration(
     if (empCheck.error || !empCheck.data?.is_active) {
       return fail("El empleado seleccionado no existe o está inactivo.");
     }
-
-    const isoStartsAt = new Date(startsAt).toISOString();
 
     if (id) {
       const result = await admin

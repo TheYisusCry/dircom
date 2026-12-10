@@ -7,6 +7,7 @@ import { CheckCircle2, Clock3 } from "@/components/ui/icon";
 import { announceChange } from "@/components/live/live-provider";
 import { closeAnnouncementAction } from "@/app/actions/announcements";
 import { INITIAL_ACTION } from "@/types/database";
+import { formatOfficeDate } from "@/lib/dates";
 import type { Announcement } from "@/types";
 
 const toneConfig: Record<
@@ -41,13 +42,12 @@ const toneConfig: Record<
 
 function formatAnnouncementTime(isoString: string): string {
   try {
-    const date = new Date(isoString);
-    return new Intl.DateTimeFormat("es-BO", {
+    return formatOfficeDate(isoString, {
       hour: "numeric",
       minute: "2-digit",
       day: "numeric",
       month: "short",
-    }).format(date);
+    });
   } catch {
     return "";
   }

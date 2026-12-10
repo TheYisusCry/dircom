@@ -98,7 +98,7 @@ export function BirthdayFeatured({
                   {formatEventDate(celebration.startsAt)}
                 </time>
                 <br />
-                {formatTime(celebration.startsAt)} · Hora de Bolivia
+                {formatTime(celebration.startsAt)}
               </>
             ) : (
               "Celebración por programar"

@@ -35,6 +35,8 @@ Abre `http://localhost:3000/login`. Reinicia el servidor después de cambiar var
 
 ## Funciones disponibles
 
+Las fechas y horas de la oficina usan `America/Santo_Domingo` y el formato `es-DO`, independientemente de la zona del navegador o servidor. Las celebraciones se editan en esa hora y se almacenan como instantes UTC. En instalaciones existentes, aplica `supabase/migrations/202612100001_office_timezone.sql` para actualizar también la fecha predeterminada de las entregas de café; conserva los registros existentes.
+
 - `/login`: acceso por usuario y contraseña, mensajes de error genéricos y limitación persistente de intentos.
 - `/`: portada privada con cumpleaños próximos, empleado destacado, podio, votación, café y actividades.
 - Actividades: creación de planes, pedidos y notas, cierre y eliminación por el creador o administrador. Las tarjetas muestran los tres mensajes más recientes y el total; el modal carga el historial en páginas de 50 mensajes.
@@ -55,7 +57,7 @@ Se utiliza una conexión Supabase Realtime por pestaña autenticada, compartida 
 
 - **Actividades y modal:** cambios mediante Realtime, recuperación de mensajes nuevos por cursor y deduplicación por identificador. Recibir mensajes conserva el borrador de otro usuario.
 - **Votación y podio:** el servidor prepara el resultado y guarda una hora de revelación diez segundos después. Los navegadores muestran una cuenta regresiva usando la referencia horaria del servidor y revelan el mismo podio. El cierre y el recuento bloquean la ronda en PostgreSQL; repetir una publicación conserva el resultado y su hora.
-- **Cumpleaños/directorio:** comprobación cada cinco minutos, al recuperar el foco y al cambiar el día en `America/La_Paz`.
+- **Cumpleaños/directorio:** comprobación cada cinco minutos, al recuperar el foco y al cambiar el día en `America/Santo_Domingo`.
 - **Café:** comprobación cada minuto mientras la página esté visible.
 - **Acciones propias:** actualización después de confirmar la escritura.
 - **Recuperación:** consulta al reconectar, respaldo HTTP cada 15 segundos si Realtime está desconectado y comprobaciones cada cinco minutos para recuperar eventos perdidos. Las lecturas periódicas se pausan en pestañas ocultas. Los fallos de lectura del tablero espacian los reintentos.

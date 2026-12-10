@@ -4,7 +4,8 @@ import type {
   Employee,
 } from "@/types";
 
-export const OFFICE_TIME_ZONE = "America/La_Paz";
+export const OFFICE_TIME_ZONE = "America/Santo_Domingo";
+export const OFFICE_LOCALE = "es-DO";
 
 export const MONTH_NAMES = [
   "Enero",
@@ -40,7 +41,7 @@ export function formatCalendarDate(
   date: string,
   options: Intl.DateTimeFormatOptions = {},
 ) {
-  return new Intl.DateTimeFormat("es-BO", {
+  return new Intl.DateTimeFormat(OFFICE_LOCALE, {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
@@ -49,21 +50,56 @@ export function formatCalendarDate(
 }
 
 export function formatEventDate(date: string) {
-  return new Intl.DateTimeFormat("es-BO", {
+  return formatOfficeDate(date, {
     day: "numeric",
     month: "long",
     year: "numeric",
+  });
+}
+
+export function formatTime(date: string) {
+  return formatOfficeDate(date, {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+/** Formats an instant using the office clock, independently of the device or server. */
+export function formatOfficeDate(
+  date: string | Date,
+  options: Intl.DateTimeFormatOptions = {},
+) {
+  return new Intl.DateTimeFormat(OFFICE_LOCALE, {
+    ...options,
     timeZone: OFFICE_TIME_ZONE,
   }).format(new Date(date));
 }
 
-export function formatTime(date: string) {
-  return new Intl.DateTimeFormat("es-BO", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
+/** Converts a stored instant to the office wall clock expected by datetime-local. */
+export function formatOfficeDateTimeInput(date: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: OFFICE_TIME_ZONE,
-  }).format(new Date(date));
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(date));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)!.value;
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
+}
+
+/** Dominican office wall times use UTC-4, without daylight saving changes. */
+export function officeDateTimeToIso(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}:00-04:00`);
+  if (!Number.isFinite(date.getTime())) return null;
+  const iso = date.toISOString();
+  // Reject normalized invalid dates such as February 30 or 24:00.
+  return formatOfficeDateTimeInput(iso) === value ? iso : null;
 }
 
 /** February 29 birthdays recur on the next actual February 29, never an invented date. */
@@ -158,13 +194,12 @@ export function getUpcomingBirthdays(
   });
 }
 
-/** Resolves current date and month in the official office timezone (Bolivia). */
-export function getOfficeCurrentDate(): {
+/** Resolves date and month in the official office timezone (Dominican Republic). */
+export function getOfficeCurrentDate(now = new Date()): {
   todayIso: string;
   currentMonth: number;
   currentYear: number;
 } {
-  const now = new Date();
   const formatter = new Intl.DateTimeFormat("en-CA", {
     timeZone: OFFICE_TIME_ZONE,
     year: "numeric",

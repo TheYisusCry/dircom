@@ -28,7 +28,7 @@ function serverGreeting() {
   return "¡Hola";
 }
 
-/** Uses Bolivia's clock after hydration, while the session profile is still a fixture. */
+/** Uses the office clock after hydration. */
 export function UserGreeting({
   profile,
   announcements = [],

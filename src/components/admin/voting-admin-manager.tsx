@@ -15,7 +15,7 @@ import {
   Users,
   Vote,
 } from "@/components/ui/icon";
-import { formatCountdown, formatEventDate, formatTime } from "@/lib/dates";
+import { formatCountdown, formatEventDate, formatTime, formatOfficeDate } from "@/lib/dates";
 import {
   openVotingRound,
   closeVotingRound,
@@ -268,7 +268,7 @@ function OpenVotingModal({ onClose }: { onClose: () => void }) {
   // Generate default week label based on current date
   const now = new Date();
   const defaultTitle = "Empleado de la semana";
-  const defaultWeek = `Semana del ${now.toLocaleDateString("es-BO", { day: "numeric", month: "long" })}`;
+  const defaultWeek = `Semana del ${formatOfficeDate(now, { day: "numeric", month: "long" })}`;
 
   return (
     <Modal open onClose={onClose} title="Iniciar votación de la semana">

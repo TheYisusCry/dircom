@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Plus, LockKeyhole, Users } from "@/components/ui/icon";
 import { avatarUrl } from "@/lib/auth/validation";
+import { formatOfficeDate } from "@/lib/dates";
 import type { Profile } from "@/types/database";
 import { EmployeeForm, PasswordResetForm, StatusForm } from "./employee-forms";
 
@@ -103,11 +104,11 @@ export function EmployeeManager({
   const consentBadge = (employee: Profile) =>
     employee.consent_accepted_at ? (
       <span
-        title={`Firmado el ${new Date(employee.consent_accepted_at).toLocaleString("es-DO")}`}
+        title={`Firmado el ${formatOfficeDate(employee.consent_accepted_at, { dateStyle: "short", timeStyle: "medium" })}`}
         className="inline-flex items-center gap-1 rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-forest-ink"
       >
         <span className="size-1.5 rounded-full bg-forest" />
-        Firmado ({new Date(employee.consent_accepted_at).toLocaleDateString("es-DO")})
+        Firmado ({formatOfficeDate(employee.consent_accepted_at)})
       </span>
     ) : (
       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/60 px-2 py-0.5 text-[10px] font-semibold text-amber-800">

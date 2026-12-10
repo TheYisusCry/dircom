@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/header";
 import { MainContainer } from "@/components/layout/main-container";
 import { Avatar } from "@/components/ui/avatar";
 import { avatarUrl } from "@/lib/auth/validation";
-import { MONTH_NAMES } from "@/lib/dates";
+import { MONTH_NAMES, formatOfficeDate } from "@/lib/dates";
 import { EmployeeResignation } from "@/components/profile/employee-resignation";
 import { ConsentViewerButton } from "@/components/consent/consent-viewer-button";
 import { CalendarDays, ArrowRight } from "@/components/ui/icon";
@@ -129,7 +129,7 @@ export default async function EmployeeProfilePage() {
                   </p>
                   <p className="mt-0.5 text-[11px] text-muted">
                     {profile.consent_accepted_at
-                      ? `Firmado digitalmente el ${new Date(profile.consent_accepted_at).toLocaleDateString("es-DO")}`
+                      ? `Firmado digitalmente el ${formatOfficeDate(profile.consent_accepted_at)}`
                       : "Pendiente de firma"}
                   </p>
                 </div>

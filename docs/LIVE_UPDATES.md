@@ -5,7 +5,7 @@
 - Una conexión Supabase Realtime por pestaña autenticada, compartida por actividades, mensajes y rondas de votación.
 - Lecturas por sección: un mensaje no vuelve a consultar cumpleaños, café ni votaciones.
 - Tarjetas con los tres mensajes más recientes y contador total. El modal carga páginas de 50 mensajes y recupera los nuevos por cursor.
-- Cumpleaños/directorio: comprobación cada cinco minutos, al recuperar el foco y al cambiar el día en America/La_Paz. Café: cada minuto.
+- Cumpleaños/directorio: comprobación cada cinco minutos, al recuperar el foco y al cambiar el día en America/Santo_Domingo. Café: cada minuto.
 - Consulta del estado al reconectar y respaldo por HTTP cada 15 segundos si Realtime está desconectado. Una comprobación cada cinco minutos recupera eventos perdidos aun con conexión activa. Las consultas se pausan en pestañas ocultas.
 - El panel administrativo comprueba participación cada 15 segundos sin emitir votos individuales por Realtime.
 - Acciones propias: actualización después de confirmar la escritura, con mensajes deduplicados por ID.
