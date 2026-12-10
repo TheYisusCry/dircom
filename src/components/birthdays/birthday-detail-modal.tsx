@@ -32,7 +32,8 @@ export function BirthdayDetailModal({
         <div className="relative h-48 sm:h-56">
           <Image
             src={celebration.image}
-            alt="Torta de cumpleaños preparada para una celebración"
+            unoptimized={celebration.image.startsWith("/api/celebrations/")}
+            alt={`Imagen de la celebración de ${employee.name}`}
             fill
             sizes="(max-width: 640px) 100vw, 576px"
             className="object-cover"

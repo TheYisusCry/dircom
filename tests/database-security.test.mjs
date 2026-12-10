@@ -41,6 +41,7 @@ test("migraciones y permisos en PostgreSQL local", async (t) => {
     "202611050001_announcements.sql",
     "202611050002_performance_indexes.sql",
     "202612100001_office_timezone.sql",
+    "202612100002_celebration_images.sql",
   ])
     await db.exec(
       await readFile(
@@ -101,6 +102,25 @@ test("migraciones y permisos en PostgreSQL local", async (t) => {
     emp = await account("empleado"),
     other = await account("colega");
   let sid = await session(emp);
+
+  await t.test("imágenes de cumpleaños: bucket privado y acceso a archivos exclusivo del backend", async () => {
+    const bucket = (await db.query("select name, public, file_size_limit, allowed_mime_types from storage.buckets where id='imagenes-cumpleanos'")).rows[0];
+    assert.equal(bucket.name, "Imagenes cumpleaños");
+    assert.equal(bucket.public, false);
+    assert.equal(Number(bucket.file_size_limit), 3145728);
+    assert.deepEqual(bucket.allowed_mime_types, ["image/webp"]);
+    const object = (await db.query("insert into storage.objects(bucket_id,name) values('imagenes-cumpleanos','private-test.webp') returning id")).rows[0];
+    try {
+      await asUser(emp, sid, async () => {
+        assert.equal((await db.query("select * from storage.objects where bucket_id='imagenes-cumpleanos'")).rows.length, 0);
+        await assert.rejects(db.query("insert into storage.objects(bucket_id,name) values('imagenes-cumpleanos','forged.webp')"));
+        assert.equal((await db.query("update storage.objects set name='replaced.webp' where id=$1 returning id", [object.id])).rows.length, 0);
+        assert.equal((await db.query("delete from storage.objects where id=$1 returning id", [object.id])).rows.length, 0);
+      });
+    } finally {
+      await db.query("delete from storage.objects where id=$1", [object.id]);
+    }
+  });
 
   await t.test("la fecha de entrega predeterminada usa Santo Domingo incluso con otra zona de sesión", async () => {
     await db.exec("set time zone 'Asia/Tokyo'");

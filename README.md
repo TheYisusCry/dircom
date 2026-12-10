@@ -43,7 +43,7 @@ Las fechas y horas de la oficina usan `America/Santo_Domingo` y el formato `es-D
 - `/perfil`: perfil del empleado y renuncia con desactivación de su cuenta.
 - `/admin`: resumen de cuentas, exclusivo del administrador.
 - `/admin/empleados`: lista paginada, contador de empleados activos, alta, edición de datos y fotografía, restablecimiento de contraseña y activación/desactivación. No hay un límite fijo de 12 cuentas.
-- `/admin/cumpleanos`: gestión de las celebraciones del equipo.
+- `/admin/cumpleanos`: gestión de las celebraciones del equipo, con carga y vista previa de imágenes JPEG, PNG o WebP de hasta 3 MB. Al editar sin elegir otro archivo se conserva la imagen actual.
 - `/admin/votaciones`: apertura y cierre de rondas, participación y publicación del podio.
 - `/admin/cafe`: registro y eliminación de entregas de café, estados de aportes y clasificación histórica.
 - `/admin/cuenta`: cambio de contraseña del administrador, seguido de un nuevo inicio de sesión.
@@ -66,6 +66,8 @@ Se utiliza una conexión Supabase Realtime por pestaña autenticada, compartida 
 La revelación coordina la presentación visual; no garantiza el mismo milisegundo en todos los dispositivos. El podio se entrega durante la preparación a los miembros autenticados, por lo que la cuenta regresiva no lo mantiene secreto frente a quien inspeccione los datos recibidos. Las rondas antiguas sin hora de revelación siguen mostrando sus resultados sin repetir el confeti. No se introduce una nueva regla de desempate.
 
 ## Activación en Supabase y despliegue en Vercel
+
+Para las imágenes de celebraciones, aplica `supabase/migrations/202612100002_celebration_images.sql`. Crea el bucket privado **Imagenes cumpleaños** (ID `imagenes-cumpleanos`). El servidor valida y convierte los archivos a WebP; guarda su referencia en `birthday_celebrations.image_url` y los sirve mediante `/api/celebrations/[id]/image` con una sesión vigente. Sustituir o eliminar una celebración limpia su archivo anterior; un fallo al guardar intenta retirar la carga nueva. Las imágenes existentes se conservan hasta sustituirlas. No se habilita acceso directo al bucket para empleados.
 
 Sigue la [guía de actualizaciones en directo](docs/LIVE_UPDATES.md), que incluye comprobaciones SQL y una prueba entre navegadores.
 

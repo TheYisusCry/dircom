@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useEffect, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/icon";
 import { formatCalendarDate, formatEventDate, formatTime, formatOfficeDateTimeInput } from "@/lib/dates";
 import { avatarUrl } from "@/lib/auth/validation";
+import { CELEBRATION_IMAGE_TYPES, MAX_CELEBRATION_IMAGE_BYTES } from "@/lib/celebrations/image-config";
 import { saveCelebration, deleteCelebration } from "@/app/admin/cumpleanos/actions";
 import {
   INITIAL_ACTION,
@@ -186,6 +188,12 @@ function CelebrationFormModal({
 }) {
   const celebration = mode.type === "edit" ? mode.celebration : undefined;
   const [state, formAction, pending] = useActionState(saveCelebration, INITIAL_ACTION);
+  const [preview, setPreview] = useState(celebration?.image_url || "/images/celebration.jpg");
+  const [imageError, setImageError] = useState("");
+
+  useEffect(() => () => {
+    if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+  }, [preview]);
 
   useEffect(() => {
     if (state.status === "success") {
@@ -294,16 +302,34 @@ function CelebrationFormModal({
           </label>
 
           <label className="form-label">
-            URL de imagen para el anuncio (opcional)
+            Imagen de la celebración (opcional)
             <input
-              name="image_url"
-              type="text"
-              placeholder="/images/celebration.jpg"
-              defaultValue={celebration?.image_url ?? ""}
-              className="auth-input mt-2"
+              name="image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby="celebration-image-help"
+              aria-invalid={Boolean(imageError)}
+              className="auth-input mt-2 py-3 text-xs"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                setImageError("");
+                if (file && (file.size > MAX_CELEBRATION_IMAGE_BYTES || !CELEBRATION_IMAGE_TYPES.includes(file.type))) {
+                  setImageError("Selecciona una imagen JPEG, PNG o WebP de hasta 3 MB.");
+                  event.target.value = "";
+                  setPreview(celebration?.image_url || "/images/celebration.jpg");
+                  return;
+                }
+                setPreview(file ? URL.createObjectURL(file) : celebration?.image_url || "/images/celebration.jpg");
+              }}
             />
-            <span className="mt-1 block text-[10px] text-muted">
-              Si lo dejas vacío, se usará la imagen festiva oficial de DIRCOM.
+            <span id="celebration-image-help" className="mt-1 block text-[11px] font-normal text-muted">
+              JPEG, PNG o WebP, hasta 3 MB. {celebration?.image_url
+                ? "Si no eliges otra imagen, se conserva la actual."
+                : "Si no eliges una imagen, se usará la imagen festiva de DIRCOM."}
+            </span>
+            {imageError && <span role="alert" className="mt-2 block text-xs text-red-600">{imageError}</span>}
+            <span className="relative mt-3 block h-40 overflow-hidden rounded-xl border border-line">
+              <Image src={preview} alt="Vista previa de la imagen de la celebración" fill unoptimized sizes="(max-width: 640px) 100vw, 576px" className="object-contain" />
             </span>
           </label>
 
@@ -311,8 +337,8 @@ function CelebrationFormModal({
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit">
-              {celebration ? "Guardar cambios" : "Publicar celebración"}
+            <Button type="submit" disabled={Boolean(imageError)}>
+              {pending ? "Guardando celebración…" : celebration ? "Guardar cambios" : "Publicar celebración"}
             </Button>
           </div>
         </fieldset>
