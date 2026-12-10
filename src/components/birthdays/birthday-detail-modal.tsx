@@ -29,14 +29,15 @@ export function BirthdayDetailModal({
       title={celebration?.title ?? `Cumpleaños de ${employee.name}`}
     >
       {celebration?.image && (
-        <div className="relative h-48 sm:h-56">
+        <div className="bg-slate-50">
           <Image
             src={celebration.image}
             unoptimized={celebration.image.startsWith("/api/celebrations/")}
             alt={`Imagen de la celebración de ${employee.name}`}
-            fill
+            width={900}
+            height={1600}
             sizes="(max-width: 640px) 100vw, 576px"
-            className="object-cover"
+            className="block h-auto max-h-[70dvh] w-full object-contain"
           />
         </div>
       )}

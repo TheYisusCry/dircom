@@ -328,8 +328,8 @@ function CelebrationFormModal({
                 : "Si no eliges una imagen, se usará la imagen festiva de DIRCOM."}
             </span>
             {imageError && <span role="alert" className="mt-2 block text-xs text-red-600">{imageError}</span>}
-            <span className="relative mt-3 block h-40 overflow-hidden rounded-xl border border-line">
-              <Image src={preview} alt="Vista previa de la imagen de la celebración" fill unoptimized sizes="(max-width: 640px) 100vw, 576px" className="object-contain" />
+            <span className="mt-3 block overflow-hidden rounded-xl border border-line bg-slate-50">
+              <Image src={preview} alt="Vista previa de la imagen de la celebración" width={900} height={1600} unoptimized sizes="(max-width: 640px) 100vw, 576px" className="block h-auto max-h-[60dvh] w-full object-contain" />
             </span>
           </label>
 
